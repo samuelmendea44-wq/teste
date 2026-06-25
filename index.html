@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS — Painel Pessoal</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+  --bg: #060b14;
+  --surface: #0b1220;
+  --surface2: #0f1a2e;
+  --surface3: #132038;
+  --border: #1a2d4a;
+  --border2: #1e3a5f;
+  --cyan: #00d4ff;
+  --cyan2: #0099cc;
+  --cyan-dim: rgba(0,212,255,0.12);
+  --cyan-glow: rgba(0,212,255,0.35);
+  --blue: #1e6fff;
+  --blue2: #4f8ef7;
+  --green: #00ffaa;
+  --green-dim: rgba(0,255,170,0.12);
+  --yellow: #ffd54f;
+  --yellow-dim: rgba(255,213,79,0.12);
+  --red: #ff4f6a;
+  --red-dim: rgba(255,79,106,0.12);
+  --orange: #ff8c42;
+  --text: #cce8ff;
+  --text2: #7aafd4;
+  --muted: #3d5a78;
+  --card-radius: 12px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* SCANLINE OVERLAY */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,212,255,0.012) 2px, rgba(0,212,255,0.012) 4px);
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ═══════════════════════════════════════
+   TOPBAR / NAV
+═══════════════════════════════════════ */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 56px;
+  background: rgba(6,11,20,0.95);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+  backdrop-filter: blur(12px);
+}
+
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: 'Space Mono', monospace;
+  font-size: 1.05rem; font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--cyan);
+  text-shadow: 0 0 20px var(--cyan-glow);
+}
+.logo-arc {
+  width: 28px; height: 28px;
+  border: 2px solid var(--cyan);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 12px var(--cyan-glow), inset 0 0 8px var(--cyan-dim);
+  animation: arcPulse 2s ease-in-out infinite;
+}
+.logo-arc::after {
+  content: '';
+  width: 10px; height: 10px;
+  background: var(--cyan);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--cyan);
+}
+@keyframes arcPulse {
+  0%,100% { box-shadow: 0 0 12px var(--cyan-glow), inset 0 0 8px var(--cyan-dim); }
+  50% { box-shadow: 0 0 24px var(--cyan-glow), inset 0 0 14px var(--cyan-dim); }
+}
+
+.nav-tabs { display: flex; gap: 4px; }
+.nav-tab {
+  padding: 6px 20px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text2);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.8rem; font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+.nav-tab:hover { color: var(--cyan); border-color: var(--border2); }
+.nav-tab.active {
+  background: var(--cyan-dim);
+  border-color: var(--cyan2);
+  color: var(--cyan);
+  box-shadow: 0 0 12px rgba(0,212,255,0.15);
+}
+
+.topbar-right { display: flex; gap: 8px; align-items: center; }
+.clock {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--cyan2);
+  letter-spacing: 1px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+/* ═══════════════════════════════════════
+   PAGES
+═══════════════════════════════════════ */
+.page { display: none; padding: 24px 20px 60px; }
+.page.active { display: block; }
+
+/* ═══════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════ */
+.btn {
+  padding: 8px 16px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.78rem; font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.3px;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-cyan {
+  background: var(--cyan-dim);
+  border-color: var(--cyan2);
+  color: var(--cyan);
+  box-shadow: 0 0 10px rgba(0,212,255,0.1);
+}
+.btn-cyan:hover { box-shadow: 0 0 18px rgba(0,212,255,0.3); }
+.btn-primary { background: var(--blue); border-color: var(--blue2); color: #fff; }
+.btn-green { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+.btn-outline { background: transparent; border-color: var(--border2); color: var(--text2); }
+.btn-sm { padding: 5px 12px; font-size: 0.72rem; }
+.btn-save {
+  background: linear-gradient(135deg, #0066cc, #00aaff);
+  border: none; color: #fff;
+  padding: 10px 24px;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  box-shadow: 0 0 20px rgba(0,170,255,0.3);
+}
+.btn-save:hover { box-shadow: 0 0 30px rgba(0,170,255,0.5); }
+
+/* ═══════════════════════════════════════
+   PAGE HEADER
+═══════════════════════════════════════ */
+.page-header {
+  display: flex; align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap; gap: 16px;
+  margin-bottom: 24px;
+}
+.page-title {
+  font-size: 1.3rem; font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+.page-title span { color: var(--cyan); }
+.page-date {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem; color: var(--text2);
+  margin-top: 4px;
+}
+.header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* ═══════════════════════════════════════
+   SCORE BANNER
+═══════════════════════════════════════ */
+.score-banner {
+  background: linear-gradient(135deg, #0a1628, #0d1f3c);
+  border: 1px solid var(--border2);
+  border-radius: var(--card-radius);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  display: flex; align-items: center;
+  justify-content: space-between;
+  gap: 20px; flex-wrap: wrap;
+  position: relative; overflow: hidden;
+}
+.score-banner::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+}
+.score-label { font-size: 0.68rem; color: var(--text2); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 4px; }
+.score-value {
+  font-family: 'Space Mono', monospace;
+  font-size: 3.2rem; font-weight: 700; line-height: 1;
+  color: var(--cyan);
+  text-shadow: 0 0 30px var(--cyan-glow);
+}
+.score-pct { font-size: 1.2rem; color: var(--text2); }
+.score-bar-wrap { flex: 1; min-width: 200px; }
+.score-bar-track {
+  background: var(--surface3);
+  border-radius: 99px; height: 8px;
+  overflow: hidden; margin-top: 8px;
+  border: 1px solid var(--border);
+}
+.score-bar-fill {
+  height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, var(--blue), var(--cyan));
+  box-shadow: 0 0 10px rgba(0,212,255,0.5);
+  transition: width 0.6s cubic-bezier(.4,0,.2,1);
+}
+.score-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.badge {
+  padding: 4px 10px; border-radius: 99px;
+  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.5px;
+  border: 1px solid;
+}
+.badge-green { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+.badge-yellow { background: var(--yellow-dim); border-color: var(--yellow); color: var(--yellow); }
+.badge-red { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+.badge-cyan { background: var(--cyan-dim); border-color: var(--cyan2); color: var(--cyan); }
+
+/* ═══════════════════════════════════════
+   FORM GRID + CARDS
+═══════════════════════════════════════ */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 14px; margin-bottom: 16px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  padding: 18px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  position: relative; overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border2), transparent);
+}
+.card:hover { border-color: var(--border2); box-shadow: 0 0 20px rgba(0,212,255,0.05); }
+
+.card-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+}
+.card-icon {
+  width: 34px; height: 34px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; flex-shrink: 0;
+}
+.card-title { font-size: 0.88rem; font-weight: 600; color: var(--text); }
+.card-subtitle { font-size: 0.68rem; color: var(--muted); margin-top: 1px; }
+.section-score {
+  margin-left: auto; font-family: 'Space Mono', monospace;
+  font-size: 0.7rem; font-weight: 700;
+  padding: 3px 8px; border-radius: 99px;
+}
+
+/* FIELD */
+.field { margin-bottom: 12px; }
+.field:last-child { margin-bottom: 0; }
+.field-label { font-size: 0.72rem; color: var(--text2); margin-bottom: 6px; display: block; }
+
+/* SCALE */
+.scale-wrap { display: flex; gap: 5px; flex-wrap: wrap; }
+.scale-btn {
+  width: 34px; height: 34px; border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--muted);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem; font-weight: 700;
+  cursor: pointer; transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center;
+}
+.scale-btn:hover { border-color: var(--cyan2); color: var(--cyan); }
+.scale-btn.active-1 { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+.scale-btn.active-2 { background: rgba(255,140,66,0.12); border-color: var(--orange); color: var(--orange); }
+.scale-btn.active-3 { background: var(--yellow-dim); border-color: var(--yellow); color: var(--yellow); }
+.scale-btn.active-4 { background: rgba(0,255,170,0.08); border-color: #00cc88; color: #00cc88; }
+.scale-btn.active-5 { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+.scale-btn.active-hi { background: var(--cyan-dim); border-color: var(--cyan); color: var(--cyan); }
+
+/* TOGGLE */
+.toggle-wrap { display: flex; gap: 6px; }
+.toggle-btn {
+  flex: 1; padding: 8px; border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface2); color: var(--muted);
+  font-size: 0.76rem; font-weight: 600; cursor: pointer;
+  transition: all 0.15s; text-align: center;
+}
+.toggle-btn:hover { border-color: var(--cyan2); }
+.toggle-btn.active-yes { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+.toggle-btn.active-no { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+
+/* INPUTS */
+.num-input, .note-input {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 7px; color: var(--text);
+  font-family: 'Space Mono', monospace; font-size: 0.85rem;
+  padding: 8px 12px; width: 100%; outline: none;
+  transition: border-color 0.15s;
+}
+.num-input:focus, .note-input:focus { border-color: var(--cyan2); box-shadow: 0 0 10px rgba(0,212,255,0.1); }
+.note-input { font-family: 'Space Grotesk', sans-serif; font-size: 0.78rem; resize: none; line-height: 1.5; }
+.note-input::placeholder, .num-input::placeholder { color: var(--muted); }
+
+.divider { height: 1px; background: var(--border); margin: 8px 0 12px; }
+
+/* ICON COLORS */
+.icon-blue { background: rgba(30,111,255,0.15); }
+.icon-purple { background: rgba(150,80,255,0.12); }
+.icon-green { background: rgba(0,255,170,0.1); }
+.icon-yellow { background: rgba(255,213,79,0.12); }
+.icon-red { background: rgba(255,79,106,0.12); }
+.icon-teal { background: rgba(0,212,255,0.1); }
+.icon-pink { background: rgba(255,80,160,0.12); }
+.icon-orange { background: rgba(255,140,66,0.12); }
+
+/* ═══════════════════════════════════════
+   HISTORY TABLE
+═══════════════════════════════════════ */
+.history-panel {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--card-radius); padding: 18px; margin-top: 16px;
+}
+.history-panel h2 { font-size: 0.9rem; font-weight: 600; color: var(--text2); margin-bottom: 14px; text-transform: uppercase; letter-spacing: 1px; }
+.table-wrap { overflow-x: auto; }
+.history-table { width: 100%; border-collapse: collapse; font-size: 0.74rem; }
+.history-table th {
+  text-align: left; color: var(--muted); font-weight: 600;
+  padding: 6px 10px; border-bottom: 1px solid var(--border);
+  white-space: nowrap; text-transform: uppercase; letter-spacing: 0.5px; font-size: 0.65rem;
+}
+.history-table td {
+  padding: 8px 10px; border-bottom: 1px solid var(--surface2);
+  font-family: 'Space Mono', monospace; font-size: 0.7rem; vertical-align: middle;
+}
+.history-table tr:hover td { background: var(--surface2); }
+.pill {
+  display: inline-block; padding: 2px 7px; border-radius: 99px;
+  font-size: 0.65rem; font-weight: 700; border: 1px solid;
+}
+.no-history { color: var(--muted); font-size: 0.8rem; text-align: center; padding: 24px; }
+
+/* ═══════════════════════════════════════
+   MODAL
+═══════════════════════════════════════ */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.8); z-index: 200;
+  align-items: center; justify-content: center; padding: 20px;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--card-radius); padding: 28px; max-width: 420px; width: 100%;
+  box-shadow: 0 0 40px rgba(0,212,255,0.1);
+}
+.modal h2 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; color: var(--cyan); }
+.modal p { font-size: 0.8rem; color: var(--text2); margin-bottom: 20px; line-height: 1.6; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+/* ═══════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════ */
+.dash-header {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 16px; margin-bottom: 24px;
+}
+.dash-title {
+  font-family: 'Space Mono', monospace;
+  font-size: 1.1rem; letter-spacing: 3px; color: var(--cyan);
+  text-shadow: 0 0 20px var(--cyan-glow);
+  text-transform: uppercase;
+}
+.dash-subtitle { font-size: 0.72rem; color: var(--text2); margin-top: 4px; letter-spacing: 1px; }
+
+/* KPI STRIP */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px; margin-bottom: 20px;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 16px;
+  position: relative; overflow: hidden;
+  transition: border-color 0.2s;
+}
+.kpi-card::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+  background: var(--kpi-color, var(--cyan));
+  opacity: 0.6;
+}
+.kpi-card:hover { border-color: var(--border2); }
+.kpi-label { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+.kpi-value {
+  font-family: 'Space Mono', monospace;
+  font-size: 1.8rem; font-weight: 700; line-height: 1;
+  color: var(--kpi-color, var(--cyan));
+  text-shadow: 0 0 15px var(--kpi-color, var(--cyan));
+}
+.kpi-sub { font-size: 0.65rem; color: var(--text2); margin-top: 4px; }
+.kpi-delta { font-size: 0.68rem; font-weight: 600; margin-top: 2px; }
+.kpi-delta.up { color: var(--green); }
+.kpi-delta.down { color: var(--red); }
+
+/* DASH GRID */
+.dash-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px; margin-bottom: 14px;
+}
+.dash-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px; margin-bottom: 14px;
+}
+@media (max-width: 900px) { .dash-grid { grid-template-columns: 1fr; } .dash-grid-3 { grid-template-columns: 1fr; } }
+
+.dash-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--card-radius); padding: 18px;
+  position: relative; overflow: hidden;
+}
+.dash-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border2), transparent);
+}
+.dash-card-title {
+  font-size: 0.68rem; color: var(--text2); text-transform: uppercase;
+  letter-spacing: 1.5px; font-weight: 600; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.dash-card-title::before {
+  content: ''; width: 3px; height: 12px;
+  background: var(--cyan); border-radius: 2px;
+  box-shadow: 0 0 6px var(--cyan);
+}
+
+/* RADAR CANVAS */
+#radarCanvas { display: block; margin: 0 auto; max-width: 100%; }
+
+/* CATEGORY BARS */
+.cat-bar-row { margin-bottom: 10px; }
+.cat-bar-row:last-child { margin-bottom: 0; }
+.cat-bar-header {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;
+}
+.cat-bar-name { font-size: 0.72rem; color: var(--text2); }
+.cat-bar-pct { font-family: 'Space Mono', monospace; font-size: 0.7rem; }
+.cat-bar-track {
+  background: var(--surface3); border-radius: 99px; height: 6px;
+  overflow: hidden; border: 1px solid var(--border);
+}
+.cat-bar-fill {
+  height: 100%; border-radius: 99px;
+  transition: width 0.8s cubic-bezier(.4,0,.2,1);
+}
+
+/* LINE CHART CANVAS */
+#lineCanvas { display: block; width: 100%; }
+
+/* HEATMAP */
+.heatmap-wrap { overflow-x: auto; padding-bottom: 4px; }
+.heatmap-grid { display: flex; gap: 3px; align-items: flex-end; }
+.heatmap-col { display: flex; flex-direction: column; gap: 3px; }
+.heatmap-cell {
+  width: 14px; height: 14px; border-radius: 3px;
+  background: var(--surface3);
+  border: 1px solid var(--border);
+  transition: all 0.2s; cursor: default; position: relative;
+}
+.heatmap-cell:hover::after {
+  content: attr(data-tip);
+  position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+  background: var(--surface); border: 1px solid var(--border2);
+  color: var(--text); font-size: 0.62rem; padding: 3px 7px;
+  border-radius: 4px; white-space: nowrap; z-index: 10; pointer-events: none;
+}
+.heatmap-legend { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 0.62rem; color: var(--muted); }
+.heatmap-legend-cells { display: flex; gap: 3px; }
+.heatmap-day-labels { display: flex; flex-direction: column; gap: 3px; margin-right: 4px; }
+.heatmap-day-label { height: 14px; font-size: 0.55rem; color: var(--muted); display: flex; align-items: center; }
+
+/* WEEK COMPARE */
+.week-bars { display: flex; align-items: flex-end; gap: 8px; height: 100px; margin-top: 8px; }
+.week-bar-group { flex: 1; display: flex; gap: 3px; align-items: flex-end; }
+.week-bar {
+  flex: 1; border-radius: 4px 4px 0 0;
+  min-height: 3px; transition: height 0.6s ease;
+}
+.week-bar.current { background: linear-gradient(180deg, var(--cyan), var(--blue)); box-shadow: 0 0 8px rgba(0,212,255,0.4); }
+.week-bar.previous { background: var(--surface3); border: 1px solid var(--border2); }
+.week-labels { display: flex; gap: 8px; margin-top: 6px; }
+.week-label { flex: 1; text-align: center; font-size: 0.6rem; color: var(--muted); }
+.week-legend { display: flex; gap: 14px; margin-bottom: 8px; font-size: 0.65rem; color: var(--text2); }
+.week-legend-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; margin-right: 4px; }
+
+/* ALERT PANEL */
+.alert-list { display: flex; flex-direction: column; gap: 8px; }
+.alert-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 8px;
+  border: 1px solid; font-size: 0.76rem;
+}
+.alert-item.danger { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+.alert-item.warn { background: var(--yellow-dim); border-color: var(--yellow); color: var(--yellow); }
+.alert-item.ok { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+.alert-item.info { background: var(--cyan-dim); border-color: var(--cyan2); color: var(--cyan); }
+.alert-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; animation: blink 1.5s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* STREAK */
+.streak-display {
+  text-align: center; padding: 10px 0;
+}
+.streak-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 3.5rem; font-weight: 700;
+  color: var(--cyan); text-shadow: 0 0 30px var(--cyan-glow);
+  line-height: 1;
+}
+.streak-label { font-size: 0.72rem; color: var(--text2); margin-top: 4px; text-transform: uppercase; letter-spacing: 2px; }
+
+/* BEST DAY */
+.best-day-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.best-day-item {
+  background: var(--surface2); border-radius: 8px; padding: 10px;
+  border: 1px solid var(--border);
+}
+.best-day-label { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.best-day-value { font-family: 'Space Mono', monospace; font-size: 1rem; color: var(--cyan); margin-top: 2px; }
+
+/* HUD corners */
+.hud-corner {
+  position: absolute;
+  width: 10px; height: 10px;
+  border-color: var(--cyan2);
+  border-style: solid;
+  opacity: 0.5;
+}
+.hud-tl { top: 6px; left: 6px; border-width: 1px 0 0 1px; }
+.hud-tr { top: 6px; right: 6px; border-width: 1px 1px 0 0; }
+.hud-bl { bottom: 6px; left: 6px; border-width: 0 0 1px 1px; }
+.hud-br { bottom: 6px; right: 6px; border-width: 0 1px 1px 0; }
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  .topbar { padding: 0 12px; }
+  .nav-tab { padding: 5px 12px; font-size: 0.72rem; }
+  .page { padding: 16px 12px 50px; }
+  .score-value { font-size: 2.2rem; }
+  .kpi-strip { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     TOPBAR
+══════════════════════════════════════ -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-arc"></div>
+    JARVIS
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('dash')">◈ Dashboard</button>
+    <button class="nav-tab" onclick="switchTab('form')">✦ Registro</button>
+    <button class="nav-tab" onclick="switchTab('hist')">≡ Histórico</button>
+  </div>
+  <div class="topbar-right">
+    <div class="clock" id="clockDisplay">--:--:--</div>
+    <button class="btn btn-outline btn-sm" onclick="openImport()">⬆ Import</button>
+    <button class="btn btn-cyan btn-sm" onclick="exportJSON()">⬇ JSON</button>
+    <button class="btn btn-green btn-sm" onclick="exportExcel()">📊 Excel</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: DASHBOARD
+══════════════════════════════════════ -->
+<div class="page active" id="page-dash">
+
+  <div class="dash-header">
+    <div>
+      <div class="dash-title">◈ SISTEMA DE ANÁLISE PESSOAL</div>
+      <div class="dash-subtitle" id="dashDateLabel">Carregando...</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <select id="dashPeriod" onchange="renderDashboard()" style="background:var(--surface);border:1px solid var(--border2);color:var(--text2);padding:6px 12px;border-radius:6px;font-size:0.75rem;outline:none;">
+        <option value="7">Últimos 7 dias</option>
+        <option value="14">Últimos 14 dias</option>
+        <option value="30" selected>Últimos 30 dias</option>
+        <option value="90">Últimos 90 dias</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- KPI STRIP -->
+  <div class="kpi-strip" id="kpiStrip"></div>
+
+  <!-- ROW 1: Line Chart + Radar -->
+  <div class="dash-grid">
+    <div class="dash-card" style="position:relative;">
+      <div class="hud-tl"></div><div class="hud-tr"></div><div class="hud-bl"></div><div class="hud-br"></div>
+      <div class="dash-card-title">Evolução do Score Diário</div>
+      <canvas id="lineCanvas" height="180"></canvas>
+    </div>
+    <div class="dash-card" style="position:relative;">
+      <div class="hud-tl"></div><div class="hud-tr"></div><div class="hud-bl"></div><div class="hud-br"></div>
+      <div class="dash-card-title">Radar de Categorias</div>
+      <canvas id="radarCanvas" width="260" height="220"></canvas>
+    </div>
+  </div>
+
+  <!-- ROW 2: Bars + Week Compare + Alerts -->
+  <div class="dash-grid-3">
+    <div class="dash-card" style="position:relative;">
+      <div class="hud-tl"></div><div class="hud-tr"></div><div class="hud-bl"></div><div class="hud-br"></div>
+      <div class="dash-card-title">Índice por Categoria</div>
+      <div id="catBars"></div>
+    </div>
+    <div class="dash-card" style="position:relative;">
+      <div class="hud-tl"></div><div class="hud-tr"></div><div class="hud-bl"></div><div class="hud-br"></div>
+      <div class="dash-card-title">Semana Atual vs Anterior</div>
+      <div class="week-legend">
+        <span><span class="week-legend-dot" style="background:var(--cyan)"></span>Esta semana</span>
+        <span><span class="week-legend-dot" style="background:var(--surface3);border:1px solid var(--border2)"></span>Semana anterior</span>
+      </div>
+      <div class="week-bars" id="weekBars"></div>
+      <div class="week-labels" id="weekLabels"></div>
+    </div>
+    <div class="dash-card" style="position:relative;">
+      <div class="hud-tl"></div><div class="hud-tr"></div><div class="hud-bl"></div><div class="hud-br"></div>
+      <div class="dash-card-title">Alertas do Sistema</div>
+      <div class="alert-list" id="alertList"></div>
+    </div>
+  </div>
+
+  <!-- ROW 3: Heatmap full width -->
+  <div class="dash-card" style="margin-bottom:14px;position:relative;">
+    <div class="hud-tl"></div><div class="hud-tr"></div><div class="hud-bl"></div><div class="hud-br"></div>
+    <div class="dash-card-title">Mapa de Atividade — Score Diário</div>
+    <div class="heatmap-wrap">
+      <div style="display:flex;">
+        <div class="heatmap-day-labels" id="heatDayLabels"></div>
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+      </div>
+      <div class="heatmap-legend">
+        Menos
+        <div class="heatmap-legend-cells" id="heatLegend"></div>
+        Mais
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 4: Streak + Best Day + Insights -->
+  <div class="dash-grid-3">
+    <div class="dash-card" style="position:relative;">
+      <div class="hud-tl"></div><div class="hud-tr"></div><div class="hud-bl"></div><div class="hud-br"></div>
+      <div class="dash-card-title">Sequência de Registros</div>
+      <div class="streak-display">
+        <div class="streak-num" id="streakNum">0</div>
+        <div class="streak-label">dias consecutivos</div>
+      </div>
+    </div>
+    <div class="dash-card" style="position:relative;">
+      <div class="hud-tl"></div><div class="hud-tr"></div><div class="hud-bl"></div><div class="hud-br"></div>
+      <div class="dash-card-title">Estatísticas Gerais</div>
+      <div class="best-day-grid" id="statsGrid"></div>
+    </div>
+    <div class="dash-card" style="position:relative;">
+      <div class="hud-tl"></div><div class="hud-tr"></div><div class="hud-bl"></div><div class="hud-br"></div>
+      <div class="dash-card-title">Insights da IA</div>
+      <div id="insightsList" style="font-size:0.74rem;color:var(--text2);line-height:1.6;"></div>
+    </div>
+  </div>
+
+</div><!-- /page-dash -->
+
+<!-- ══════════════════════════════════════
+     PAGE: FORM
+══════════════════════════════════════ -->
+<div class="page" id="page-form">
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">✦ Registro <span>Diário</span></div>
+      <div class="page-date" id="currentDate"></div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-save" onclick="saveDay()">◈ SALVAR DIA</button>
+    </div>
+  </div>
+
+  <!-- Score banner -->
+  <div class="score-banner">
+    <div>
+      <div class="score-label">Score do dia</div>
+      <div class="score-value" id="dailyScore">—<span class="score-pct" style="font-size:1.4rem"></span></div>
+    </div>
+    <div class="score-bar-wrap">
+      <div class="score-label">Progresso geral</div>
+      <div class="score-bar-track">
+        <div class="score-bar-fill" id="scoreBar" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="score-badges" id="scoreBadges"></div>
+  </div>
+
+  <div class="form-grid" id="formGrid">
+
+    <!-- 1. PRODUTIVIDADE -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-blue">⚡</div>
+        <div><div class="card-title">Produtividade</div><div class="card-subtitle">Trabalho e foco</div></div>
+        <div class="section-score badge badge-yellow" id="sc-produtividade">—</div>
+      </div>
+      <div class="field"><span class="field-label">Produtividade geral (1–10)</span><div class="scale-wrap" id="produtividade_geral"></div></div>
+      <div class="field"><span class="field-label">Foco durante o dia (1–10)</span><div class="scale-wrap" id="produtividade_foco"></div></div>
+      <div class="field"><span class="field-label">Redes sociais (1=muito · 5=quase nenhum)</span><div class="scale-wrap" id="produtividade_redes"></div></div>
+      <div class="field"><span class="field-label">Observação</span><textarea class="note-input" id="produtividade_nota" rows="2" placeholder="O que travou ou fluiu hoje?"></textarea></div>
+    </div>
+
+    <!-- 2. SONO -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-purple">🌙</div>
+        <div><div class="card-title">Sono</div><div class="card-subtitle">Qualidade do descanso</div></div>
+        <div class="section-score badge badge-yellow" id="sc-sono">—</div>
+      </div>
+      <div class="field"><span class="field-label">Qualidade do sono (1–5)</span><div class="scale-wrap" id="sono_qualidade"></div></div>
+      <div class="field"><span class="field-label">Horas dormidas</span><input type="number" class="num-input" id="sono_horas" min="0" max="24" step="0.5" placeholder="ex: 7.5" oninput="calcScore()"></div>
+      <div class="field"><span class="field-label">Acordou descansado?</span>
+        <div class="toggle-wrap">
+          <div class="toggle-btn" data-field="sono_descansado" data-val="sim" onclick="toggleYN(this)">✓ Sim</div>
+          <div class="toggle-btn" data-field="sono_descansado" data-val="nao" onclick="toggleYN(this)">✗ Não</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. ALIMENTAÇÃO -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-green">🥗</div>
+        <div><div class="card-title">Alimentação</div><div class="card-subtitle">Nutrição e hidratação</div></div>
+        <div class="section-score badge badge-yellow" id="sc-alimentacao">—</div>
+      </div>
+      <div class="field"><span class="field-label">Qualidade da alimentação (1–5)</span><div class="scale-wrap" id="alim_qualidade"></div></div>
+      <div class="field"><span class="field-label">Copos de água</span><input type="number" class="num-input" id="alim_agua" min="0" max="20" placeholder="ex: 8" oninput="calcScore()"></div>
+      <div class="field"><span class="field-label">Evitou excessos?</span>
+        <div class="toggle-wrap">
+          <div class="toggle-btn" data-field="alim_excessos" data-val="sim" onclick="toggleYN(this)">✓ Sim</div>
+          <div class="toggle-btn" data-field="alim_excessos" data-val="nao" onclick="toggleYN(this)">✗ Não</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. SAÚDE -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-teal">🏃</div>
+        <div><div class="card-title">Saúde Física</div><div class="card-subtitle">Exercício e energia</div></div>
+        <div class="section-score badge badge-yellow" id="sc-saude">—</div>
+      </div>
+      <div class="field"><span class="field-label">Praticou exercício?</span>
+        <div class="toggle-wrap">
+          <div class="toggle-btn" data-field="saude_exercicio" data-val="sim" onclick="toggleYN(this)">✓ Sim</div>
+          <div class="toggle-btn" data-field="saude_exercicio" data-val="nao" onclick="toggleYN(this)">✗ Não</div>
+        </div>
+      </div>
+      <div class="field"><span class="field-label">Disposição física (1–5)</span><div class="scale-wrap" id="saude_disposicao"></div></div>
+      <div class="field"><span class="field-label">Estresse (1=calmo · 5=muito estressado)</span><div class="scale-wrap" id="saude_estresse"></div></div>
+    </div>
+
+    <!-- 5. RELACIONAMENTOS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-pink">💑</div>
+        <div><div class="card-title">Relacionamentos</div><div class="card-subtitle">Esposa e colegas</div></div>
+        <div class="section-score badge badge-yellow" id="sc-relacionamentos">—</div>
+      </div>
+      <div class="field"><span class="field-label">Bom momento juntos (casal)?</span>
+        <div class="toggle-wrap">
+          <div class="toggle-btn" data-field="rel_momento" data-val="sim" onclick="toggleYN(this)">✓ Sim</div>
+          <div class="toggle-btn" data-field="rel_momento" data-val="nao" onclick="toggleYN(this)">✗ Não</div>
+        </div>
+      </div>
+      <div class="field"><span class="field-label">Qualidade relação com esposa (1–5)</span><div class="scale-wrap" id="rel_esposa"></div></div>
+      <div class="divider"></div>
+      <div class="field"><span class="field-label">Houve intimidade?</span>
+        <div class="toggle-wrap">
+          <div class="toggle-btn" data-field="rel_sexo" data-val="sim" onclick="toggleYN(this)">✓ Sim</div>
+          <div class="toggle-btn" data-field="rel_sexo" data-val="nao" onclick="toggleYN(this)">✗ Não</div>
+        </div>
+      </div>
+      <div class="field" id="rel_sexo_nota_wrap" style="display:none"><span class="field-label">Qualidade da intimidade (1–5)</span><div class="scale-wrap" id="rel_sexo_nota"></div></div>
+      <div class="divider"></div>
+      <div class="field"><span class="field-label">Clima com colegas positivo?</span>
+        <div class="toggle-wrap">
+          <div class="toggle-btn" data-field="rel_colegas_yn" data-val="sim" onclick="toggleYN(this)">✓ Sim</div>
+          <div class="toggle-btn" data-field="rel_colegas_yn" data-val="nao" onclick="toggleYN(this)">✗ Não</div>
+        </div>
+      </div>
+      <div class="field"><span class="field-label">Qualidade do clima com colegas (1–5)</span><div class="scale-wrap" id="rel_colegas"></div></div>
+    </div>
+
+    <!-- 6. ESPIRITUAL -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-yellow">🙏</div>
+        <div><div class="card-title">Vida Espiritual</div><div class="card-subtitle">Oração e devoção</div></div>
+        <div class="section-score badge badge-yellow" id="sc-espiritual">—</div>
+      </div>
+      <div class="field"><span class="field-label">Orou hoje?</span>
+        <div class="toggle-wrap">
+          <div class="toggle-btn" data-field="esp_oracao_yn" data-val="sim" onclick="toggleYN(this)">✓ Sim</div>
+          <div class="toggle-btn" data-field="esp_oracao_yn" data-val="nao" onclick="toggleYN(this)">✗ Não</div>
+        </div>
+      </div>
+      <div class="field" id="esp_oracao_nota_wrap" style="display:none"><span class="field-label">Qualidade da oração (1–5)</span><div class="scale-wrap" id="esp_oracao_nota"></div></div>
+      <div class="field"><span class="field-label">Leu a Bíblia / devocional?</span>
+        <div class="toggle-wrap">
+          <div class="toggle-btn" data-field="esp_leitura_yn" data-val="sim" onclick="toggleYN(this)">✓ Sim</div>
+          <div class="toggle-btn" data-field="esp_leitura_yn" data-val="nao" onclick="toggleYN(this)">✗ Não</div>
+        </div>
+      </div>
+      <div class="field" id="esp_leitura_nota_wrap" style="display:none"><span class="field-label">Qualidade da leitura (1–5)</span><div class="scale-wrap" id="esp_leitura_nota"></div></div>
+      <div class="field"><span class="field-label">Conexão espiritual hoje (1–5)</span><div class="scale-wrap" id="esp_conexao"></div></div>
+    </div>
+
+    <!-- 7. HOBBY -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-orange">🎯</div>
+        <div><div class="card-title">Hobby & Lazer</div><div class="card-subtitle">Tempo para você</div></div>
+        <div class="section-score badge badge-yellow" id="sc-hobby">—</div>
+      </div>
+      <div class="field"><span class="field-label">Dedicou tempo a um hobby?</span>
+        <div class="toggle-wrap">
+          <div class="toggle-btn" data-field="hobby_yn" data-val="sim" onclick="toggleYN(this)">✓ Sim</div>
+          <div class="toggle-btn" data-field="hobby_yn" data-val="nao" onclick="toggleYN(this)">✗ Não</div>
+        </div>
+      </div>
+      <div class="field" id="hobby_nota_wrap" style="display:none"><span class="field-label">Satisfação com o lazer (1–5)</span><div class="scale-wrap" id="hobby_nota"></div></div>
+      <div class="field"><span class="field-label">Leu algum livro?</span>
+        <div class="toggle-wrap">
+          <div class="toggle-btn" data-field="hobby_leitura" data-val="sim" onclick="toggleYN(this)">✓ Sim</div>
+          <div class="toggle-btn" data-field="hobby_leitura" data-val="nao" onclick="toggleYN(this)">✗ Não</div>
+        </div>
+      </div>
+      <div class="field"><span class="field-label">Equilíbrio trabalho-vida (1–5)</span><div class="scale-wrap" id="hobby_equilibrio"></div></div>
+    </div>
+
+    <!-- 8. ORGANIZAÇÃO -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-blue">📋</div>
+        <div><div class="card-title">Organização</div><div class="card-subtitle">Tarefas e ambiente</div></div>
+        <div class="section-score badge badge-yellow" id="sc-organizacao">—</div>
+      </div>
+      <div class="field"><span class="field-label">Cumpriu as tarefas do dia?</span>
+        <div class="toggle-wrap">
+          <div class="toggle-btn" data-field="org_tarefas" data-val="sim" onclick="toggleYN(this)">✓ Sim</div>
+          <div class="toggle-btn" data-field="org_tarefas" data-val="nao" onclick="toggleYN(this)">✗ Não</div>
+        </div>
+      </div>
+      <div class="field"><span class="field-label">Organização do ambiente (1–5)</span><div class="scale-wrap" id="org_ambiente"></div></div>
+      <div class="field"><span class="field-label">Planejou o dia seguinte?</span>
+        <div class="toggle-wrap">
+          <div class="toggle-btn" data-field="org_planejou" data-val="sim" onclick="toggleYN(this)">✓ Sim</div>
+          <div class="toggle-btn" data-field="org_planejou" data-val="nao" onclick="toggleYN(this)">✗ Não</div>
+        </div>
+      </div>
+      <div class="field"><span class="field-label">Gestão do tempo (1–5)</span><div class="scale-wrap" id="org_tempo"></div></div>
+    </div>
+
+    <!-- 9. REFLEXÃO -->
+    <div class="card" style="grid-column:1/-1">
+      <div class="card-header">
+        <div class="card-icon icon-purple">📝</div>
+        <div><div class="card-title">Reflexão do Dia</div><div class="card-subtitle">Fechamento da noite</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;">
+        <div class="field"><span class="field-label">O que foi bom hoje?</span><textarea class="note-input" id="reflexao_bom" rows="3" placeholder="Gratidão e conquistas..."></textarea></div>
+        <div class="field"><span class="field-label">O que melhorar amanhã?</span><textarea class="note-input" id="reflexao_melhorar" rows="3" placeholder="Pontos de atenção..."></textarea></div>
+        <div class="field"><span class="field-label">Humor geral do dia (1–10)</span><div class="scale-wrap" id="reflexao_humor" style="flex-wrap:wrap;"></div></div>
+      </div>
+    </div>
+
+  </div><!-- /form-grid -->
+</div><!-- /page-form -->
+
+<!-- ══════════════════════════════════════
+     PAGE: HISTÓRICO
+══════════════════════════════════════ -->
+<div class="page" id="page-hist">
+  <div class="page-header">
+    <div>
+      <div class="page-title">≡ <span>Histórico</span></div>
+      <div class="page-date">Todos os dias registrados</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline btn-sm" onclick="clearHistory()">🗑 Limpar tudo</button>
+    </div>
+  </div>
+  <div class="history-panel">
+    <div class="table-wrap">
+      <table class="history-table" id="historyTable">
+        <thead>
+          <tr>
+            <th>Data</th><th>Score</th><th>Prod.</th><th>Sono</th><th>Alim.</th>
+            <th>Saúde</th><th>Relac.</th><th>Espirit.</th><th>Hobby</th><th>Org.</th>
+            <th>Humor</th><th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody"><tr><td colspan="12" class="no-history">Nenhum dia salvo ainda.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL IMPORT -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal">
+    <h2>⬆ Importar Backup JSON</h2>
+    <p>Selecione um arquivo <strong>.json</strong> exportado anteriormente. Dias duplicados serão substituídos.</p>
+    <input type="file" id="importFile" accept=".json" style="color:var(--text);font-size:0.8rem;margin-bottom:16px;width:100%;">
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeImport()">Cancelar</button>
+      <button class="btn btn-cyan" onclick="doImport()">Importar</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════════
+// STATE & DATA
+// ═══════════════════════════════════════════════════
+const state = {};
+let history = JSON.parse(localStorage.getItem('painel_history') || '[]');
+
+const CAT_META = [
+  { key: 'produtividade', label: 'Produtividade', icon: '⚡', color: '#4f8ef7' },
+  { key: 'sono',          label: 'Sono',          icon: '🌙', color: '#9b59fc' },
+  { key: 'alimentacao',   label: 'Alimentação',   icon: '🥗', color: '#00ffaa' },
+  { key: 'saude',         label: 'Saúde',         icon: '🏃', color: '#00d4ff' },
+  { key: 'relacionamentos', label: 'Relac.',      icon: '💑', color: '#ff69b4' },
+  { key: 'espiritual',    label: 'Espiritual',    icon: '🙏', color: '#ffd54f' },
+  { key: 'hobby',         label: 'Hobby',         icon: '🎯', color: '#ff8c42' },
+  { key: 'organizacao',   label: 'Organização',   icon: '📋', color: '#1e6fff' },
+];
+
+const DAYS_PT = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+
+// ═══════════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════════
+function switchTab(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-'+tab).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (tab === 'dash') renderDashboard();
+}
+
+// ═══════════════════════════════════════════════════
+// CLOCK
+// ═══════════════════════════════════════════════════
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clockDisplay').textContent =
+    now.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+}
+setInterval(updateClock, 1000); updateClock();
+
+// ═══════════════════════════════════════════════════
+// SCALES
+// ═══════════════════════════════════════════════════
+const SCALES = {
+  produtividade_redes:5, sono_qualidade:5, alim_qualidade:5,
+  saude_disposicao:5, saude_estresse:5, rel_esposa:5, rel_sexo_nota:5,
+  rel_colegas:5, esp_oracao_nota:5, esp_leitura_nota:5, esp_conexao:5,
+  hobby_nota:5, hobby_equilibrio:5, org_ambiente:5, org_tempo:5,
+  produtividade_geral:10, produtividade_foco:10, reflexao_humor:10,
+};
+
+function buildScales() {
+  for (const [id, max] of Object.entries(SCALES)) {
+    const wrap = document.getElementById(id);
+    if (!wrap) continue;
+    for (let i = 1; i <= max; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'scale-btn';
+      btn.textContent = i;
+      btn.dataset.field = id;
+      btn.dataset.val = i;
+      btn.onclick = () => selectScale(btn, id, i, max);
+      wrap.appendChild(btn);
+    }
+  }
+}
+
+function selectScale(btn, field, val, max) {
+  document.getElementById(field).querySelectorAll('.scale-btn').forEach(b => b.className = 'scale-btn');
+  let cls;
+  if (max === 5) cls = `active-${val}`;
+  else cls = val >= 9 ? 'active-hi' : val >= 7 ? 'active-5' : val >= 5 ? 'active-3' : val >= 3 ? 'active-2' : 'active-1';
+  btn.classList.add(cls);
+  state[field] = val;
+  calcScore();
+}
+
+// ═══════════════════════════════════════════════════
+// TOGGLE YES/NO
+// ═══════════════════════════════════════════════════
+function toggleYN(btn) {
+  const field = btn.dataset.field, val = btn.dataset.val;
+  document.querySelectorAll(`[data-field="${field}"]`).forEach(b => b.className = 'toggle-btn');
+  btn.classList.add(val === 'sim' ? 'active-yes' : 'active-no');
+  state[field] = val;
+  const cond = { rel_sexo:'rel_sexo_nota_wrap', esp_oracao_yn:'esp_oracao_nota_wrap', esp_leitura_yn:'esp_leitura_nota_wrap', hobby_yn:'hobby_nota_wrap' };
+  if (cond[field]) document.getElementById(cond[field]).style.display = val === 'sim' ? 'block' : 'none';
+  calcScore();
+}
+
+// ═══════════════════════════════════════════════════
+// SCORE CALC
+// ═══════════════════════════════════════════════════
+function n5(v) { return v ? (v/5)*100 : null; }
+function n10(v) { return v ? (v/10)*100 : null; }
+function yn(v) { return v==='sim'?100:v==='nao'?0:null; }
+function avg(arr) {
+  const v = arr.filter(x => x!==null && x!==undefined);
+  return v.length ? v.reduce((a,b)=>a+b,0)/v.length : null;
+}
+
+function calcSections(s) {
+  const horasEl = document.getElementById('sono_horas');
+  const aguaEl  = document.getElementById('alim_agua');
+  const horas = horasEl ? parseFloat(horasEl.value)||0 : (s.sono_horas||0);
+  const agua  = aguaEl  ? parseInt(aguaEl.value)||0 : (s.alim_agua||0);
+  return {
+    produtividade: avg([n10(s.produtividade_geral), n10(s.produtividade_foco), n5(s.produtividade_redes)]),
+    sono: avg([n5(s.sono_qualidade), horas ? Math.min(horas/8,1)*100 : null, yn(s.sono_descansado)]),
+    alimentacao: avg([n5(s.alim_qualidade), agua ? Math.min(agua/8,1)*100 : null, yn(s.alim_excessos)]),
+    saude: avg([yn(s.saude_exercicio), n5(s.saude_disposicao), s.saude_estresse ? (1-(s.saude_estresse-1)/4)*100 : null]),
+    relacionamentos: avg([yn(s.rel_momento), n5(s.rel_esposa), n5(s.rel_colegas), s.rel_sexo==='sim'?n5(s.rel_sexo_nota):yn(s.rel_sexo)]),
+    espiritual: avg([yn(s.esp_oracao_yn), s.esp_oracao_yn==='sim'?n5(s.esp_oracao_nota):null, yn(s.esp_leitura_yn), s.esp_leitura_yn==='sim'?n5(s.esp_leitura_nota):null, n5(s.esp_conexao)]),
+    hobby: avg([yn(s.hobby_yn), s.hobby_yn==='sim'?n5(s.hobby_nota):null, yn(s.hobby_leitura), n5(s.hobby_equilibrio)]),
+    organizacao: avg([yn(s.org_tarefas), n5(s.org_ambiente), yn(s.org_planejou), n5(s.org_tempo)]),
+  };
+}
+
+function calcScore() {
+  const sections = calcSections(state);
+  CAT_META.forEach(cat => {
+    const el = document.getElementById('sc-'+cat.key);
+    if (!el) return;
+    const val = sections[cat.key];
+    if (val===null) { el.textContent='—'; el.className='section-score badge badge-yellow'; return; }
+    const pct = Math.round(val);
+    el.textContent = pct+'%';
+    el.className = 'section-score badge '+(pct>=70?'badge-green':pct>=40?'badge-yellow':'badge-red');
+  });
+  const valid = Object.values(sections).filter(v=>v!==null);
+  const humor = state.reflexao_humor ? n10(state.reflexao_humor) : null;
+  if (humor!==null) valid.push(humor);
+  if (!valid.length) { document.getElementById('dailyScore').textContent='—'; document.getElementById('scoreBar').style.width='0%'; document.getElementById('scoreBadges').innerHTML=''; return; }
+  const total = Math.round(valid.reduce((a,b)=>a+b,0)/valid.length);
+  document.getElementById('dailyScore').textContent = total;
+  document.getElementById('scoreBar').style.width = total+'%';
+  const badges = [];
+  if (sections.produtividade>=70) badges.push(['⚡ Produtivo','badge-green']);
+  if (sections.sono>=70) badges.push(['🌙 Descansado','badge-green']);
+  if (sections.espiritual>=70) badges.push(['🙏 Conectado','badge-cyan']);
+  if ((sections.saude||100)<=40) badges.push(['⚠ Estressado','badge-red']);
+  if (sections.relacionamentos>=70) badges.push(['💑 Relac. ótimas','badge-green']);
+  document.getElementById('scoreBadges').innerHTML = badges.map(([l,c])=>`<span class="badge ${c}">${l}</span>`).join('');
+  return { ...sections, total };
+}
+
+// ═══════════════════════════════════════════════════
+// DATE HELPERS
+// ═══════════════════════════════════════════════════
+function getDateStr() {
+  return new Date().toLocaleDateString('pt-BR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+function getDateKey(d) {
+  return (d||new Date()).toISOString().split('T')[0];
+}
+function parseDate(str) { return new Date(str+'T12:00:00'); }
+
+// ═══════════════════════════════════════════════════
+// SAVE
+// ═══════════════════════════════════════════════════
+function saveDay() {
+  const scores = calcScore();
+  const entry = {
+    date: getDateKey(), dateLabel: getDateStr(), ...state,
+    sono_horas: parseFloat(document.getElementById('sono_horas').value)||null,
+    alim_agua: parseInt(document.getElementById('alim_agua').value)||null,
+    produtividade_nota: document.getElementById('produtividade_nota').value,
+    reflexao_bom: document.getElementById('reflexao_bom').value,
+    reflexao_melhorar: document.getElementById('reflexao_melhorar').value,
+    scores, savedAt: new Date().toISOString(),
+  };
+  const idx = history.findIndex(h=>h.date===entry.date);
+  if (idx>=0) history[idx]=entry; else history.unshift(entry);
+  localStorage.setItem('painel_history', JSON.stringify(history));
+  renderHistory();
+  if (document.getElementById('page-dash').classList.contains('active')) renderDashboard();
+  // Flash feedback
+  const btn = event.currentTarget;
+  const orig = btn.textContent;
+  btn.textContent = '✓ SALVO!';
+  btn.style.background = 'linear-gradient(135deg,#006633,#00aa55)';
+  setTimeout(()=>{ btn.textContent=orig; btn.style.background=''; }, 1800);
+}
+
+// ═══════════════════════════════════════════════════
+// HISTORY TABLE
+// ═══════════════════════════════════════════════════
+function renderHistory() {
+  const tbody = document.getElementById('historyBody');
+  if (!history.length) { tbody.innerHTML='<tr><td colspan="12" class="no-history">Nenhum dia salvo ainda.</td></tr>'; return; }
+  function sc(val) {
+    if (val===null||val===undefined) return '<td style="color:var(--muted)">—</td>';
+    const p=Math.round(val), cls=p>=70?'badge-green':p>=40?'badge-yellow':'badge-red';
+    return `<td><span class="pill ${cls}">${p}%</span></td>`;
+  }
+  tbody.innerHTML = history.map(h => {
+    const s=h.scores||{}, t=s.total, cls=t>=70?'badge-green':t>=40?'badge-yellow':'badge-red';
+    return `<tr>
+      <td style="white-space:nowrap;color:var(--text2)">${h.date}</td>
+      <td><strong><span class="pill ${cls}">${t??'—'}%</span></strong></td>
+      ${sc(s.produtividade)}${sc(s.sono)}${sc(s.alimentacao)}${sc(s.saude)}
+      ${sc(s.relacionamentos)}${sc(s.espiritual)}${sc(s.hobby)}${sc(s.organizacao)}
+      <td style="color:var(--cyan)">${h.reflexao_humor??'—'}</td>
+      <td><button class="btn btn-outline btn-sm" onclick="deleteDay('${h.date}')">🗑</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function deleteDay(date) {
+  if (!confirm('Remover este dia?')) return;
+  history = history.filter(h=>h.date!==date);
+  localStorage.setItem('painel_history',JSON.stringify(history));
+  renderHistory();
+}
+function clearHistory() {
+  if (!confirm('Apagar TODO o histórico?')) return;
+  history=[]; localStorage.removeItem('painel_history'); renderHistory();
+}
+
+// ═══════════════════════════════════════════════════
+// EXPORT / IMPORT
+// ═══════════════════════════════════════════════════
+function exportExcel() {
+  if (!history.length) { alert('Sem dados.'); return; }
+  const rows = history.map(h => ({
+    'Data':h.date,'Score Total (%)':h.scores?.total??'',
+    'Produtividade (%)':h.scores?.produtividade?Math.round(h.scores.produtividade):'',
+    'Sono (%)':h.scores?.sono?Math.round(h.scores.sono):'',
+    'Alimentação (%)':h.scores?.alimentacao?Math.round(h.scores.alimentacao):'',
+    'Saúde (%)':h.scores?.saude?Math.round(h.scores.saude):'',
+    'Relacionamentos (%)':h.scores?.relacionamentos?Math.round(h.scores.relacionamentos):'',
+    'Espiritual (%)':h.scores?.espiritual?Math.round(h.scores.espiritual):'',
+    'Hobby (%)':h.scores?.hobby?Math.round(h.scores.hobby):'',
+    'Organização (%)':h.scores?.organizacao?Math.round(h.scores.organizacao):'',
+    'Produt. Geral (1-10)':h.produtividade_geral??'','Foco (1-10)':h.produtividade_foco??'',
+    'Redes Sociais (1-5)':h.produtividade_redes??'','Sono Qualidade (1-5)':h.sono_qualidade??'',
+    'Horas Dormidas':h.sono_horas??'','Acordou Descansado':h.sono_descansado??'',
+    'Alim. Qualidade (1-5)':h.alim_qualidade??'','Copos de Água':h.alim_agua??'',
+    'Evitou Excessos':h.alim_excessos??'','Exercício':h.saude_exercicio??'',
+    'Disposição (1-5)':h.saude_disposicao??'','Estresse (1-5)':h.saude_estresse??'',
+    'Momento Casal':h.rel_momento??'','Esposa (1-5)':h.rel_esposa??'',
+    'Intimidade':h.rel_sexo??'','Intimidade (1-5)':h.rel_sexo_nota??'',
+    'Colegas Positivo':h.rel_colegas_yn??'','Colegas (1-5)':h.rel_colegas??'',
+    'Orou':h.esp_oracao_yn??'','Oração (1-5)':h.esp_oracao_nota??'',
+    'Leu Bíblia':h.esp_leitura_yn??'','Leitura (1-5)':h.esp_leitura_nota??'',
+    'Conexão Espiritual (1-5)':h.esp_conexao??'','Hobby':h.hobby_yn??'',
+    'Hobby (1-5)':h.hobby_nota??'','Leu Livro':h.hobby_leitura??'',
+    'Equilíbrio (1-5)':h.hobby_equilibrio??'','Tarefas':h.org_tarefas??'',
+    'Ambiente (1-5)':h.org_ambiente??'','Planejou':h.org_planejou??'',
+    'Tempo (1-5)':h.org_tempo??'','Humor (1-10)':h.reflexao_humor??'',
+    'O que foi bom':h.reflexao_bom??'','Melhorar':h.reflexao_melhorar??'',
+    'Nota Prod.':h.produtividade_nota??'',
+  }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws['!cols'] = Object.keys(rows[0]).map(k=>({wch:Math.max(k.length,14)}));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Painel Diário');
+  XLSX.writeFile(wb,`painel-${getDateKey()}.xlsx`);
+}
+
+function exportJSON() {
+  if (!history.length) { alert('Sem dados.'); return; }
+  const blob = new Blob([JSON.stringify(history,null,2)],{type:'application/json'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`painel-backup-${getDateKey()}.json`; a.click();
+}
+function openImport() { document.getElementById('importModal').classList.add('open'); }
+function closeImport() { document.getElementById('importModal').classList.remove('open'); }
+function doImport() {
+  const file = document.getElementById('importFile').files[0];
+  if (!file) { alert('Selecione um arquivo.'); return; }
+  const r = new FileReader();
+  r.onload = e => {
+    try {
+      const imp = JSON.parse(e.target.result);
+      if (!Array.isArray(imp)) throw 0;
+      imp.forEach(entry => {
+        const idx = history.findIndex(h=>h.date===entry.date);
+        if (idx>=0) history[idx]=entry; else history.push(entry);
+      });
+      history.sort((a,b)=>b.date.localeCompare(a.date));
+      localStorage.setItem('painel_history',JSON.stringify(history));
+      renderHistory(); closeImport();
+      alert(`✅ ${imp.length} dia(s) importado(s)!`);
+    } catch { alert('❌ Arquivo inválido.'); }
+  };
+  r.readAsText(file);
+}
+
+// ═══════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════
+function getFilteredHistory() {
+  const days = parseInt(document.getElementById('dashPeriod').value)||30;
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate()-days);
+  return history.filter(h => parseDate(h.date) >= cutoff).sort((a,b)=>a.date.localeCompare(b.date));
+}
+
+function renderDashboard() {
+  const data = getFilteredHistory();
+  document.getElementById('dashDateLabel').textContent =
+    `Análise de ${data.length} dia(s) registrado(s) · Atualizado agora`;
+
+  renderKPIs(data);
+  renderCatBars(data);
+  renderLineChart(data);
+  renderRadar(data);
+  renderWeekCompare();
+  renderHeatmap();
+  renderAlerts(data);
+  renderStreak();
+  renderStats(data);
+  renderInsights(data);
+}
+
+// KPIs
+function renderKPIs(data) {
+  if (!data.length) { document.getElementById('kpiStrip').innerHTML='<div style="color:var(--muted);font-size:0.8rem;padding:20px;">Nenhum dado no período.</div>'; return; }
+  const scores = data.map(h=>h.scores?.total).filter(v=>v!=null);
+  const avg7 = scores.slice(-7).reduce((a,b)=>a+b,0)/Math.max(scores.slice(-7).length,1);
+  const avg7prev = scores.slice(-14,-7).reduce((a,b)=>a+b,0)/Math.max(scores.slice(-14,-7).length,1);
+  const delta = avg7prev ? Math.round(avg7-avg7prev) : null;
+  const best = Math.max(...scores);
+  const streak = calcStreakVal();
+
+  // Avg spiritual
+  const spScores = data.map(h=>h.scores?.espiritual).filter(v=>v!=null);
+  const spAvg = spScores.length ? Math.round(spScores.reduce((a,b)=>a+b,0)/spScores.length) : null;
+
+  // Exercise days
+  const exDays = data.filter(h=>h.saude_exercicio==='sim').length;
+
+  const kpis = [
+    { label:'Média Geral', value: scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+'%':'—', sub:`${scores.length} dias`, delta, color:'var(--cyan)' },
+    { label:'Melhor Dia', value: isFinite(best)?best+'%':'—', sub:'Score máximo', color:'var(--green)' },
+    { label:'Streak Atual', value: streak+'d', sub:'dias consecutivos', color:'var(--blue2)' },
+    { label:'Vida Espiritual', value: spAvg!=null?spAvg+'%':'—', sub:'média do período', color:'var(--yellow)' },
+    { label:'Dias c/ Exercício', value: exDays, sub:`de ${data.length} registrados`, color:'var(--orange)' },
+    { label:'Total Registrado', value: history.length, sub:'dias no banco', color:'#ff69b4' },
+  ];
+
+  document.getElementById('kpiStrip').innerHTML = kpis.map(k=>`
+    <div class="kpi-card" style="--kpi-color:${k.color}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-sub">${k.sub}</div>
+      ${k.delta!=null?`<div class="kpi-delta ${k.delta>=0?'up':'down'}">${k.delta>=0?'▲':'▼'} ${Math.abs(k.delta)}% vs semana ant.</div>`:''}
+    </div>`).join('');
+}
+
+// CATEGORY BARS
+function renderCatBars(data) {
+  if (!data.length) { document.getElementById('catBars').innerHTML='<div style="color:var(--muted);font-size:0.74rem;">Sem dados.</div>'; return; }
+  const avgs = {};
+  CAT_META.forEach(cat => {
+    const vals = data.map(h=>h.scores?.[cat.key]).filter(v=>v!=null);
+    avgs[cat.key] = vals.length ? Math.round(vals.reduce((a,b)=>a+b,0)/vals.length) : null;
+  });
+  document.getElementById('catBars').innerHTML = CAT_META.map(cat => {
+    const pct = avgs[cat.key];
+    if (pct===null) return '';
+    const color = pct>=70?'var(--green)':pct>=40?'var(--yellow)':'var(--red)';
+    return `<div class="cat-bar-row">
+      <div class="cat-bar-header">
+        <span class="cat-bar-name">${cat.icon} ${cat.label}</span>
+        <span class="cat-bar-pct" style="color:${color}">${pct}%</span>
+      </div>
+      <div class="cat-bar-track">
+        <div class="cat-bar-fill" style="width:${pct}%;background:${color};box-shadow:0 0 6px ${color}"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// LINE CHART
+function renderLineChart(data) {
+  const canvas = document.getElementById('lineCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.parentElement.clientWidth - 36;
+  const H = 180;
+  canvas.width = W; canvas.height = H;
+  ctx.clearRect(0,0,W,H);
+
+  if (data.length < 2) {
+    ctx.fillStyle = 'rgba(122,175,212,0.4)';
+    ctx.font = '12px Space Grotesk';
+    ctx.fillText('Registre mais dias para ver a evolução.', 20, H/2);
+    return;
+  }
+
+  const PAD = { t:16, r:16, b:28, l:36 };
+  const cW = W-PAD.l-PAD.r, cH = H-PAD.t-PAD.b;
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(26,45,74,0.8)';
+  ctx.lineWidth = 1;
+  [0,25,50,75,100].forEach(v => {
+    const y = PAD.t + cH - (v/100)*cH;
+    ctx.beginPath(); ctx.moveTo(PAD.l,y); ctx.lineTo(PAD.l+cW,y); ctx.stroke();
+    ctx.fillStyle='rgba(61,90,120,0.7)'; ctx.font='9px Space Mono';
+    ctx.fillText(v+'%', 0, y+3);
+  });
+
+  const pts = data.map((h,i) => ({
+    x: PAD.l + (i/(data.length-1))*cW,
+    y: PAD.t + cH - ((h.scores?.total||0)/100)*cH,
+    score: h.scores?.total||0,
+    date: h.date
+  }));
+
+  // Area fill
+  const grad = ctx.createLinearGradient(0,PAD.t,0,PAD.t+cH);
+  grad.addColorStop(0,'rgba(0,212,255,0.18)');
+  grad.addColorStop(1,'rgba(0,212,255,0)');
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, PAD.t+cH);
+  pts.forEach(p => ctx.lineTo(p.x,p.y));
+  ctx.lineTo(pts[pts.length-1].x, PAD.t+cH);
+  ctx.closePath();
+  ctx.fillStyle = grad; ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  pts.forEach((p,i) => i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));
+  ctx.strokeStyle='#00d4ff'; ctx.lineWidth=2;
+  ctx.shadowColor='#00d4ff'; ctx.shadowBlur=8;
+  ctx.stroke();
+  ctx.shadowBlur=0;
+
+  // Dots
+  pts.forEach(p => {
+    ctx.beginPath(); ctx.arc(p.x,p.y,3,0,Math.PI*2);
+    const c = p.score>=70?'#00ffaa':p.score>=40?'#ffd54f':'#ff4f6a';
+    ctx.fillStyle=c; ctx.shadowColor=c; ctx.shadowBlur=6; ctx.fill(); ctx.shadowBlur=0;
+  });
+
+  // Date labels (sparse)
+  const step = Math.max(1,Math.floor(pts.length/6));
+  ctx.fillStyle='rgba(61,90,120,0.8)'; ctx.font='8px Space Mono';
+  pts.filter((_,i)=>i%step===0||i===pts.length-1).forEach(p=>{
+    ctx.fillText(p.date.slice(5), p.x-10, H-4);
+  });
+}
+
+// RADAR
+function renderRadar(data) {
+  const canvas = document.getElementById('radarCanvas');
+  const ctx = canvas.getContext('2d');
+  const W=260, H=220, CX=W/2, CY=H/2+5, R=82;
+  canvas.width=W; canvas.height=H;
+  ctx.clearRect(0,0,W,H);
+
+  const avgs = CAT_META.map(cat => {
+    const vals = data.map(h=>h.scores?.[cat.key]).filter(v=>v!=null);
+    return vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length/100 : 0;
+  });
+
+  const N = CAT_META.length;
+  const angleStep = (Math.PI*2)/N;
+  const startAngle = -Math.PI/2;
+
+  function pt(i, r) {
+    const a = startAngle + i*angleStep;
+    return { x: CX+Math.cos(a)*r, y: CY+Math.sin(a)*r };
+  }
+
+  // Grid rings
+  [0.25,0.5,0.75,1].forEach(f => {
+    ctx.beginPath();
+    for(let i=0;i<N;i++){
+      const p=pt(i,R*f);
+      i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle=f===1?'rgba(0,212,255,0.2)':'rgba(26,45,74,0.6)';
+    ctx.lineWidth=1; ctx.stroke();
+  });
+
+  // Spokes
+  for(let i=0;i<N;i++){
+    const p=pt(i,R);
+    ctx.beginPath(); ctx.moveTo(CX,CY); ctx.lineTo(p.x,p.y);
+    ctx.strokeStyle='rgba(26,45,74,0.7)'; ctx.lineWidth=1; ctx.stroke();
+  }
+
+  // Data polygon
+  ctx.beginPath();
+  avgs.forEach((v,i)=>{
+    const p=pt(i,R*Math.max(v,0.03));
+    i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y);
+  });
+  ctx.closePath();
+  const grad=ctx.createRadialGradient(CX,CY,0,CX,CY,R);
+  grad.addColorStop(0,'rgba(0,212,255,0.25)');
+  grad.addColorStop(1,'rgba(30,111,255,0.1)');
+  ctx.fillStyle=grad; ctx.fill();
+  ctx.strokeStyle='#00d4ff'; ctx.lineWidth=1.5;
+  ctx.shadowColor='#00d4ff'; ctx.shadowBlur=8; ctx.stroke(); ctx.shadowBlur=0;
+
+  // Dots
+  avgs.forEach((v,i)=>{
+    const p=pt(i,R*Math.max(v,0.03));
+    ctx.beginPath(); ctx.arc(p.x,p.y,3,0,Math.PI*2);
+    ctx.fillStyle='#00d4ff'; ctx.shadowColor='#00d4ff'; ctx.shadowBlur=6; ctx.fill(); ctx.shadowBlur=0;
+  });
+
+  // Labels
+  ctx.font='10px Space Grotesk'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  CAT_META.forEach((cat,i)=>{
+    const p=pt(i,R+18);
+    const pct = Math.round(avgs[i]*100);
+    const color = pct>=70?'#00ffaa':pct>=40?'#ffd54f':'#ff4f6a';
+    ctx.fillStyle=color;
+    ctx.fillText(cat.icon+' '+cat.label, p.x, p.y);
+  });
+}
+
+// WEEK COMPARE
+function renderWeekCompare() {
+  const today = new Date();
+  const dayOfWeek = today.getDay();
+  // current week: Sun-Sat
+  const weekStart = new Date(today); weekStart.setDate(today.getDate()-dayOfWeek);
+  const prevStart = new Date(weekStart); prevStart.setDate(weekStart.getDate()-7);
+
+  function weekScores(start) {
+    return Array.from({length:7},(_,i)=>{
+      const d = new Date(start); d.setDate(start.getDate()+i);
+      const key = getDateKey(d);
+      const entry = history.find(h=>h.date===key);
+      return entry?.scores?.total??null;
+    });
+  }
+
+  const curr = weekScores(weekStart);
+  const prev = weekScores(prevStart);
+  const maxH = 100;
+
+  const barsEl = document.getElementById('weekBars');
+  const labelsEl = document.getElementById('weekLabels');
+
+  barsEl.innerHTML = DAYS_PT.map((_,i)=>{
+    const c=curr[i], p=prev[i];
+    return `<div class="week-bar-group">
+      <div class="week-bar previous" style="height:${p!=null?(p/100*maxH):2}px" title="Ant: ${p??'—'}%"></div>
+      <div class="week-bar current" style="height:${c!=null?(c/100*maxH):2}px" title="Atual: ${c??'—'}%"></div>
+    </div>`;
+  }).join('');
+
+  labelsEl.innerHTML = DAYS_PT.map(d=>`<div class="week-label">${d}</div>`).join('');
+}
+
+// HEATMAP
+function renderHeatmap() {
+  const WEEKS = 18;
+  const today = new Date();
+  const startDay = new Date(today);
+  startDay.setDate(today.getDate() - (WEEKS*7 - 1));
+
+  const histMap = {};
+  history.forEach(h=>{ histMap[h.date]=h.scores?.total; });
+
+  const dayLabels = document.getElementById('heatDayLabels');
+  dayLabels.innerHTML = ['D','S','T','Q','Q','S','S'].map(d=>`<div class="heatmap-day-label">${d}</div>`).join('');
+
+  function heatColor(score) {
+    if (score==null) return null;
+    if (score<30) return 'rgba(255,79,106,0.6)';
+    if (score<50) return 'rgba(255,140,66,0.6)';
+    if (score<70) return 'rgba(255,213,79,0.7)';
+    if (score<85) return 'rgba(0,212,255,0.5)';
+    return 'rgba(0,255,170,0.8)';
+  }
+
+  const grid = document.getElementById('heatmapGrid');
+  grid.innerHTML = '';
+
+  for (let w=0;w<WEEKS;w++) {
+    const col = document.createElement('div');
+    col.className='heatmap-col';
+    for (let d=0;d<7;d++) {
+      const cell = document.createElement('div');
+      cell.className='heatmap-cell';
+      const date = new Date(startDay);
+      date.setDate(startDay.getDate() + w*7+d);
+      if (date>today) { cell.style.opacity='0.2'; col.appendChild(cell); continue; }
+      const key=getDateKey(date);
+      const score=histMap[key];
+      const color=heatColor(score);
+      if (color) { cell.style.background=color; cell.style.border='1px solid '+color.replace('0.','0.3').replace('0.8','0.4'); }
+      cell.dataset.tip=`${key}${score!=null?' — '+score+'%':' — sem registro'}`;
+      col.appendChild(cell);
+    }
+    grid.appendChild(col);
+  }
+
+  // Legend
+  const levels = [null,30,50,70,85,100];
+  document.getElementById('heatLegend').innerHTML = levels.map((_,i)=>{
+    const score=[null,20,40,60,80,95][i];
+    const c=heatColor(score)||'var(--surface3)';
+    return `<div class="heatmap-cell" style="background:${c};border-color:${c.replace('0.','0.3')}"></div>`;
+  }).join('');
+}
+
+// ALERTS
+function renderAlerts(data) {
+  const el = document.getElementById('alertList');
+  if (!data.length) { el.innerHTML='<div style="color:var(--muted);font-size:0.74rem;">Sem dados suficientes.</div>'; return; }
+  const alerts = [];
+  const avgs = {};
+  CAT_META.forEach(cat=>{
+    const vals=data.map(h=>h.scores?.[cat.key]).filter(v=>v!=null);
+    avgs[cat.key]=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
+  });
+
+  CAT_META.forEach(cat=>{
+    const v=avgs[cat.key];
+    if (v==null) return;
+    if (v<40) alerts.push({type:'danger',msg:`${cat.icon} ${cat.label} crítico — média ${Math.round(v)}%`});
+    else if (v<60) alerts.push({type:'warn',msg:`${cat.icon} ${cat.label} abaixo da meta — ${Math.round(v)}%`});
+    else if (v>=85) alerts.push({type:'ok',msg:`${cat.icon} ${cat.label} excelente — ${Math.round(v)}%`});
+  });
+
+  const streak=calcStreakVal();
+  if (streak>=7) alerts.push({type:'info',msg:`🔥 ${streak} dias consecutivos registrados!`});
+
+  const scores=data.map(h=>h.scores?.total).filter(v=>v!=null);
+  if (scores.length>=4) {
+    const trend=scores.slice(-3).reduce((a,b)=>a+b,0)/3 - scores.slice(-6,-3).reduce((a,b)=>a+b,0)/Math.max(scores.slice(-6,-3).length,1);
+    if (trend>5) alerts.push({type:'ok',msg:`📈 Tendência positiva: +${Math.round(trend)}% nos últimos dias`});
+    else if (trend<-5) alerts.push({type:'warn',msg:`📉 Queda de ${Math.round(Math.abs(trend))}% nos últimos dias`});
+  }
+
+  if (!alerts.length) alerts.push({type:'info',msg:'✅ Todos os sistemas operando normalmente'});
+
+  el.innerHTML = alerts.slice(0,6).map(a=>`
+    <div class="alert-item ${a.type}">
+      <div class="alert-dot"></div>
+      <span>${a.msg}</span>
+    </div>`).join('');
+}
+
+// STREAK
+function calcStreakVal() {
+  if (!history.length) return 0;
+  const sorted = [...history].sort((a,b)=>b.date.localeCompare(a.date));
+  let streak=0, prev=null;
+  for (const h of sorted) {
+    if (!prev) { streak=1; prev=h.date; continue; }
+    const diff=(parseDate(prev)-parseDate(h.date))/(1000*60*60*24);
+    if (diff===1) { streak++; prev=h.date; } else break;
+  }
+  return streak;
+}
+function renderStreak() {
+  document.getElementById('streakNum').textContent = calcStreakVal();
+}
+
+// STATS
+function renderStats(data) {
+  const scores = data.map(h=>h.scores?.total).filter(v=>v!=null);
+  if (!scores.length) { document.getElementById('statsGrid').innerHTML='<div style="color:var(--muted);font-size:0.74rem;grid-column:1/-1;">Sem dados.</div>'; return; }
+  const best=Math.max(...scores), worst=Math.min(...scores);
+  const mean=Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);
+  const exDays=history.filter(h=>h.saude_exercicio==='sim').length;
+  const prayDays=history.filter(h=>h.esp_oracao_yn==='sim').length;
+  const items=[
+    {label:'Melhor score',value:best+'%'},
+    {label:'Pior score',value:worst+'%'},
+    {label:'Média geral',value:mean+'%'},
+    {label:'Dias exercício',value:exDays},
+    {label:'Dias oração',value:prayDays},
+    {label:'Total dias',value:history.length},
+  ];
+  document.getElementById('statsGrid').innerHTML = items.map(it=>`
+    <div class="best-day-item">
+      <div class="best-day-label">${it.label}</div>
+      <div class="best-day-value">${it.value}</div>
+    </div>`).join('');
+}
+
+// INSIGHTS
+function renderInsights(data) {
+  const el = document.getElementById('insightsList');
+  if (data.length<3) { el.innerHTML='<span style="color:var(--muted)">Registre pelo menos 3 dias para ver insights.</span>'; return; }
+  const insights=[];
+  const avgs={};
+  CAT_META.forEach(cat=>{
+    const vals=data.map(h=>h.scores?.[cat.key]).filter(v=>v!=null);
+    avgs[cat.key]=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
+  });
+
+  const sorted=Object.entries(avgs).filter(([,v])=>v!=null).sort(([,a],[,b])=>a-b);
+  if (sorted[0]) {
+    const [key]=sorted[0];
+    const cat=CAT_META.find(c=>c.key===key);
+    insights.push(`⚠ <strong style="color:var(--red)">${cat?.label}</strong> é seu ponto mais fraco. Foque nisso primeiro.`);
+  }
+  if (sorted[sorted.length-1]) {
+    const [key]=sorted[sorted.length-1];
+    const cat=CAT_META.find(c=>c.key===key);
+    insights.push(`✦ <strong style="color:var(--green)">${cat?.label}</strong> é sua área mais forte. Continue assim.`);
+  }
+
+  // Sleep insight
+  const sleepAvg=avgs['sono'];
+  if (sleepAvg!=null&&sleepAvg<50) insights.push(`🌙 Sono abaixo de 50% — isso impacta todas as outras áreas diretamente.`);
+
+  // Spiritual streak
+  const spDays=data.filter(h=>h.esp_oracao_yn==='sim').length;
+  const spPct=Math.round((spDays/data.length)*100);
+  insights.push(`🙏 Você orou em <strong style="color:var(--yellow)">${spPct}%</strong> dos dias registrados.`);
+
+  // Social media
+  const redeAvg=data.map(h=>h.produtividade_redes).filter(v=>v!=null);
+  if (redeAvg.length) {
+    const m=redeAvg.reduce((a,b)=>a+b,0)/redeAvg.length;
+    if (m<3) insights.push(`📱 Redes sociais estão impactando sua produtividade frequentemente.`);
+  }
+
+  el.innerHTML = insights.map(i=>`<p style="margin-bottom:8px;padding-left:4px;border-left:2px solid var(--border2)">› ${i}</p>`).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('currentDate').textContent = getDateStr();
+  buildScales();
+  renderHistory();
+  renderDashboard();
+  ['sono_horas','alim_agua'].forEach(id=>document.getElementById(id)?.addEventListener('input',calcScore));
+  ['produtividade_nota','reflexao_bom','reflexao_melhorar'].forEach(id=>document.getElementById(id)?.addEventListener('input',calcScore));
+});
+
+window.addEventListener('resize',()=>{
+  if (document.getElementById('page-dash').classList.contains('active')) renderDashboard();
+});
+</script>
+</body>
+</html>
